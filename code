@@ -1,0 +1,129 @@
+
+/*
+  Arduino Uno - Autonomous Line Following Robot
+  Motor Driver: L298N
+  Sensors: 3 Digital IR Line Sensors
+
+*/
+
+// L298N Motor Driver Pins
+#define ENA 5
+#define IN1 8
+#define IN2 9
+
+#define ENB 6
+#define IN3 10
+#define IN4 11
+
+// IR Sensor Pins
+#define LEFT_SENSOR   2
+#define CENTER_SENSOR 3
+#define RIGHT_SENSOR  4
+
+// Change to HIGH if your sensors output HIGH
+// when detecting the black line.
+#define LINE_DETECTED LOW
+
+int motorSpeed = 150;
+int turnSpeed = 130;
+
+void setup() {
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+
+  pinMode(ENB, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+
+  pinMode(LEFT_SENSOR, INPUT);
+  pinMode(CENTER_SENSOR, INPUT);
+  pinMode(RIGHT_SENSOR, INPUT);
+
+  Serial.begin(9600);
+  stopMotors();
+}
+
+void loop() {
+  int left = digitalRead(LEFT_SENSOR);
+  int center = digitalRead(CENTER_SENSOR);
+  int right = digitalRead(RIGHT_SENSOR);
+
+  bool L = (left == LINE_DETECTED);
+  bool C = (center == LINE_DETECTED);
+  bool R = (right == LINE_DETECTED);
+
+  // Line detected at the centre: move forward
+  if (C && !L && !R) {
+    forward();
+  }
+
+  // Line detected towards the left
+  else if (L && !R) {
+    turnLeft();
+  }
+
+  // Line detected towards the right
+  else if (R && !L) {
+    turnRight();
+  }
+
+  // All sensors detect the line
+  else if (L && C && R) {
+    forward();
+  }
+
+  // No sensor detects the line
+  else {
+    stopMotors();
+  }
+
+  delay(10);
+}
+
+// Move both motors forward
+void forward() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+
+  analogWrite(ENA, motorSpeed);
+  analogWrite(ENB, motorSpeed);
+}
+
+// Turn left
+void turnLeft() {
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+
+  analogWrite(ENA, turnSpeed);
+  analogWrite(ENB, turnSpeed);
+}
+
+// Turn right
+void turnRight() {
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+
+  analogWrite(ENA, turnSpeed);
+  analogWrite(ENB, turnSpeed);
+}
+
+// Stop both motors
+void stopMotors() {
+  analogWrite(ENA, 0);
+  analogWrite(ENB, 0);
+
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, LOW);
+}
